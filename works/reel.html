@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head><style>@view-transition { navigation: auto; }</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050503">
+  <title>Иван · Кинозал</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="display.js"></script>
+  <script defer src="camera.js"></script>
+  <script defer src="intro.js"></script>
+<link rel="stylesheet" href="portfolio.css"><link rel="stylesheet" href="gallery.css"><script defer src="browse.js"></script></head>
+<body data-mode="reel">
+  <section id="intro" aria-label="Терминал Ивана">
+    <div id="scene">
+      <img id="room" src="terminal.webp" alt="" draggable="false" fetchpriority="high">
+      <canvas hidden id="flight" aria-hidden="true"></canvas>
+      <div id="screen">
+        <div class="phosphor">
+          <h1 class="logo" aria-label="Иван">
+            <canvas width="380" height="114" aria-hidden="true"></canvas>
+          </h1>
+          <p class="role">Веб-дизайн · Разработка сайтов</p>
+          <button type="button" id="start" aria-keyshortcuts="Space Enter">
+            <span class="key-label">[ нажми пробел, чтобы войти в кинозал ]</span>
+            <span class="tap-label">[ коснись, чтобы войти в кинозал ]</span>
+          </button>
+          <output id="reply" aria-live="polite"></output>
+          <form id="command">
+            <label for="prompt" aria-label="Команда терминала">❯</label>
+            <input id="prompt" aria-label="Команда терминала" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" enterkeyhint="send">
+            <button type="submit" aria-label="Выполнить команду">↵</button>
+          </form>
+        </div>
+      </div>
+      <button id="switch" type="button" aria-label="Открыть кинозал" tabindex="-1"></button>
+    </div>
+  </section>
+  <main id="portfolio" hidden>
+    <header>
+      <button id="back" type="button"><span>←</span> К заставке</button>
+      <nav aria-label="Вид галереи"><span data-view="reel" aria-current="page">Кинозал</span><a data-view="list" id="alternate" href="list.html">Список</a></nav>
+    </header>
+    <div class="exhibit">
+      <section class="catalog">
+        <h1 id="title" tabindex="-1">Кинозал</h1>
+        <div class="choices">
+      <button class="choice" type="button"><small>01</small><span>Кромка<em>Лендинг мастерской керамики</em></span><b aria-hidden="true">→</b></button>
+      <button class="choice" type="button"><small>02</small><span>Солнечная система<em>Интерактивный 3D-атлас</em></span><b aria-hidden="true">→</b></button></div>
+      </section>
+      <div class="slides">
+      <a class="slide" href="obzhig.html?from=reel" aria-label="Кромка. Открыть лендинг">
+        <span class="cover"><span class="art obzhig"><img src="ceramics.jpg" alt="Три сосуда из обожжённой глины">
+      <span class="clay-type">Керамическая<br>мастерская</span>
+      <span class="clay-name">Кромка</span>
+      <span class="clay-note">Серия «После обжига»</span></span></span>
+        <span class="caption"><span>Кромка<em>Лендинг мастерской керамики</em></span><span class="enter">Открыть лендинг <b>↗</b></span></span>
+      </a>
+      <a class="slide" href="solar.html?from=reel" aria-label="Солнечная система. Исследовать">
+        <span class="cover"><span class="art solar"><img src="solar/cover.jpg" alt=""></span></span>
+        <span class="caption"><span>Солнечная система<em>Интерактивный 3D-атлас</em></span><span class="enter">Исследовать <b>↗</b></span></span>
+      </a></div>
+    </div>
+    <footer>
+      <span class="signature">Иван · Портфолио</span>
+      <div class="controls">
+        <button id="prev" type="button" aria-label="Предыдущая работа">←</button>
+        <output id="count" aria-live="polite"></output>
+        <button id="next" type="button" aria-label="Следующая работа">→</button>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
+
