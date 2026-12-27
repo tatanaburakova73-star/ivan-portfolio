@@ -1,15 +1,6 @@
-(() => {
+window.__raigerGalleryInit = () => {
   const intro = document.getElementById('intro');
   const portfolio = document.getElementById('portfolio');
-  // A cross-document snapshot intercepts clicks on the gallery during the return flight.
-  window.addEventListener('pagereveal', event => {
-    const transition = event.viewTransition;
-    if (!transition || portfolio.hidden || typeof transition.skipTransition !== 'function') return;
-    if (transition.ready && typeof transition.ready.catch === 'function') transition.ready.catch(() => {});
-    transition.skipTransition();
-    if (typeof portfolio.animate === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-      portfolio.animate([{opacity: 0.6}, {opacity: 1}], {duration: 220});
-  });
   const title = document.getElementById('title');
   const alternate = document.getElementById('alternate');
   const count = document.getElementById('count');
@@ -38,6 +29,7 @@
         ? image.dataset.srcSquare : image.dataset.src;
       if (image.dataset.loadedSrc !== src) {
         image.dataset.loadedSrc = src;
+        image.onerror = () => { if (image.getAttribute('src') === src && /\.webp$/i.test(src)) image.src = src.replace(/\.webp$/i,'.jpg'); };
         image.src = src;
       }
     });
@@ -199,6 +191,6 @@
   window.addEventListener('pageshow', hydrateVisible);
   if (worksHash.test(location.hash)) openFromHash();
   else select(0);
-})();
+};
 
 

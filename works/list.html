@@ -3,46 +3,55 @@
 <head><style>@view-transition { navigation: auto; }</style>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#050503">
+  <meta name="description" content="RaigeR — дизайн, разработка сайтов и 3D motion. Интерактивный кинозал с избранными работами.">
+  <meta name="theme-color" content="#07101a">
   <title>RaigeR · Список</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="preload" href="handjet-ui.woff" as="font" type="font/woff" crossorigin>
-  <script defer src="display.js"></script>
-  <script defer src="camera.js"></script>
-  <script defer src="intro.js"></script>
-<link rel="stylesheet" href="portfolio.css"><link rel="stylesheet" href="gallery.css"><script defer src="browse.js"></script></head>
+  
+  <script>if(/^#(?:works|reel)(?:-[123])?$/.test(location.hash))document.documentElement.classList.add('gallery-pending')</script>
+  <script defer src="start.js"></script>
+</head>
 <body data-mode="list">
-  <section id="intro" aria-label="Терминал RaigeR">
+  <section id="intro" aria-label="Рабочий монитор RaigeR">
     <div id="scene">
       <picture>
-        <source media="(max-width: 700px) and (max-aspect-ratio: 4/5), (max-height: 580px) and (max-width: 1000px)" srcset="terminal-graded-mobile.webp" type="image/webp">
-        <img id="room" src="terminal-graded.webp" width="1672" height="941" alt="" draggable="false" fetchpriority="high" decoding="async">
+        <source media="(max-aspect-ratio: 4/5)" srcset="../hero/hero-mobile.avif" type="image/avif">
+        <source media="(max-aspect-ratio: 4/5)" srcset="../hero/hero-mobile.webp" type="image/webp">
+        <source srcset="../hero/hero-desktop.avif" type="image/avif">
+        <img id="room" src="../hero/hero-desktop.webp" width="1672" height="941" alt="" draggable="false" fetchpriority="high" decoding="async">
       </picture>
-      <canvas hidden id="flight" aria-hidden="true"></canvas>
       <div id="screen">
         <div class="phosphor">
-          <h1 class="logo" aria-label="RaigeR">
-            <canvas width="445" height="123" aria-hidden="true"></canvas>
-          </h1>
-          <p class="role">Веб-дизайн · Разработка сайтов</p>
-          <button type="button" id="start" aria-keyshortcuts="Space Enter">
-            <span class="key-label">[ нажми пробел, чтобы войти в кинозал ]</span>
-            <span class="tap-label">[ коснись, чтобы войти в кинозал ]</span>
-          </button>
-          <output id="reply" aria-live="polite"></output>
-          <form id="command">
-            <label for="prompt" aria-label="Команда терминала">❯</label>
-            <input id="prompt" aria-label="Команда терминала" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" enterkeyhint="send">
-            <button type="submit" aria-label="Выполнить команду">↵</button>
-          </form>
+          <div class="screen-status"><span><i aria-hidden="true"></i> RAIGER / PORTFOLIO</span><span>03 PROJECTS</span></div>
+          <div class="screen-content">
+            <h1 class="logo">Raige<span>R</span><b aria-hidden="true"></b></h1>
+            <p class="role">Веб-дизайн · Разработка · 3D motion</p>
+            <div class="screen-actions">
+            <button type="button" id="start" aria-keyshortcuts="Space Enter"><span>Войти в кинозал</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button type="button" id="contacts" aria-expanded="false" aria-controls="contact-card"><span>Контакты</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v13H9l-5 4V5Zm4 5h8m-8 4h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
+            <p class="start-hint"><span class="key-label">или нажми <kbd>Space</kbd></span><span class="tap-label">Нажми для входа</span></p>
+          </div>
+          <div class="screen-console">
+            <output id="reply" aria-live="polite"></output>
+            <form id="command">
+              <label for="prompt" aria-label="Команда терминала">❯</label>
+              <input id="prompt" aria-label="Команда терминала" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" enterkeyhint="send">
+              <button type="submit" aria-label="Выполнить команду">↵</button>
+            </form>
+          </div>
+          <section id="contact-card" hidden aria-labelledby="contact-title">
+            <div class="contact-heading"><span>RAIGER / CONTACT</span><button type="button" id="close-contact" aria-label="Закрыть контакты">×</button></div>
+            <h2 id="contact-title">Контакты</h2><p>Контакты появятся здесь позже.</p>
+          </section>
         </div>
       </div>
-      <button id="switch" type="button" aria-label="Открыть кинозал" tabindex="-1"></button>
     </div>
   </section>
   <main id="portfolio" hidden>
     <header>
-      <button id="back" type="button"><span>←</span> К заставке</button>
+      <button id="back" type="button"><span aria-hidden="true">←</span> К заставке</button>
+      <span class="cinema-brand" aria-hidden="true">Raige<span>R</span><small> / SELECTED WORK</small></span>
       <nav aria-label="Вид галереи"><a data-view="reel" id="alternate" href="reel.html">Кинозал</a><span data-view="list" aria-current="page">Список</span></nav>
     </header>
     <div class="exhibit">
@@ -55,23 +64,23 @@
       </section>
       <div class="slides">
       <a class="slide" href="obzhig.html?from=list" aria-label="Кромка. Открыть лендинг">
-        <span class="cover"><span class="art obzhig"><img data-src="ceramics.jpg" decoding="async" alt="Три сосуда из обожжённой глины">
+        <span class="cover"><span class="art obzhig"><img data-src="ceramics.webp" decoding="async" alt="Три сосуда из обожжённой глины">
       <span class="clay-type">Керамическая<br>мастерская</span>
       <span class="clay-name">Кромка</span>
       <span class="clay-note">Серия «После обжига»</span></span></span>
         <span class="caption"><span>Кромка<em>Лендинг мастерской керамики</em></span><span class="enter">Открыть лендинг <b>↗</b></span></span>
       </a>
       <a class="slide" href="solar.html?from=list" aria-label="Солнечная система. Исследовать">
-        <span class="cover"><span class="art solar"><img data-src="solar/cover.jpg" data-src-square="solar/cover-square.jpg" decoding="async" alt=""></span></span>
+        <span class="cover"><span class="art solar"><img data-src="solar/cover.webp" data-src-square="solar/cover-square.webp" decoding="async" alt=""></span></span>
         <span class="caption"><span>Солнечная система<em>Интерактивный 3D-атлас</em></span><span class="enter">Исследовать <b>↗</b></span></span>
       </a>
       <a class="slide" href="orvyn.html?from=list" aria-label="ORVYN A1. Смотреть ролик">
-        <span class="cover"><span class="art orvyn"><img data-src="orvyn/cover.jpg" decoding="async" alt="ORVYN A1 — графитовые наушники, Sound. Refined."></span></span>
+        <span class="cover"><span class="art orvyn"><img data-src="orvyn/cover.webp" decoding="async" alt="ORVYN A1 — графитовые наушники, Sound. Refined."></span></span>
         <span class="caption"><span>ORVYN A1<em>3D-реклама наушников</em></span><span class="enter">Смотреть ролик <b>↗</b></span></span>
       </a></div>
     </div>
     <footer>
-      <span class="signature">RaigeR · Портфолио</span>
+      <span class="signature"><i aria-hidden="true"></i> 03 проекта <span> / RaigeR</span></span>
       <div class="controls">
         <button id="prev" type="button" aria-label="Предыдущая работа">←</button>
         <output id="count" aria-live="polite"></output>
@@ -79,6 +88,7 @@
       </div>
     </footer>
   </main>
+<noscript><div class="noscript-links"><h2>Работы RaigeR</h2><a href="obzhig.html?from=reel">01 Кромка ↗</a><a href="solar.html?from=reel">02 Солнечная система ↗</a><a href="orvyn.html?from=reel">03 ORVYN A1 ↗</a></div></noscript>
 </body>
 </html>
 
