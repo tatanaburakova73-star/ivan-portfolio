@@ -1,7 +1,19 @@
 // Distances in this relief are measured from the camera, with the CRT glass at 1.
-function createRoomCamera(canvas, room) {
-  const gl = canvas.getContext('webgl', { alpha: false, antialias: false });
+function createRoomCamera(canvas, room, compact = false) {
+  // Avoid the costly software-WebGL path; CSS flight is the graceful fallback.
+  const options = { alpha: false, antialias: false, preserveDrawingBuffer: false,
+    failIfMajorPerformanceCaveat: true, powerPreference: 'low-power' };
+  const gl = canvas.getContext('webgl', options);
   if (!gl) return null;
+  // Some Chromium builds explicitly allow SwiftShader despite the caveat flag.
+  // Never spend the interactive flight on a known software rasterizer.
+  const debug = gl.getExtension('WEBGL_debug_renderer_info');
+  const renderer = debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : '';
+  if (/SwiftShader|llvmpipe|Software Rasterizer|Basic Render Driver/i.test(renderer)) {
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return null;
+  }
+  const precision = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT)?.precision ? 'highp' : 'mediump';
 
   function ramp(from, to, value) {
     const t = Math.max(0, Math.min(1, (value - from) / (to - from)));
@@ -47,7 +59,7 @@ function createRoomCamera(canvas, room) {
     uniform vec2 pivot;
     uniform vec2 travel;
     uniform float forward;
-    varying highp vec3 source;
+    varying ${precision} vec3 source;
     void main() {
       source = vec3(point.xy * point.z, point.z);
       float distanceToCamera = point.z - forward;
@@ -58,9 +70,9 @@ function createRoomCamera(canvas, room) {
     }
   `));
   gl.attachShader(program, compile(gl.FRAGMENT_SHADER, `
-    precision highp float;
+    precision ${precision} float;
     uniform sampler2D photo;
-    varying highp vec3 source;
+    varying ${precision} vec3 source;
     void main() { gl_FragColor = texture2D(photo, source.xy / source.z); }
   `));
   gl.linkProgram(program);
@@ -69,8 +81,9 @@ function createRoomCamera(canvas, room) {
   }
   gl.useProgram(program);
 
-  const columns = 209;
-  const rows = 118;
+  // The relief is low-frequency: a smaller mesh reserves work for visible pixels.
+  const columns = compact ? 96 : 144;
+  const rows = compact ? 54 : 81;
   const points = new Float32Array((columns + 1) * (rows + 1) * 3);
   const triangles = new Uint16Array(columns * rows * 6);
   let index = 0;
@@ -97,23 +110,44 @@ function createRoomCamera(canvas, room) {
   gl.enableVertexAttribArray(point);
   gl.enable(gl.DEPTH_TEST);
 
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, room);
-  if (gl.getError() !== gl.NO_ERROR) return null;
+  let imageSource;
+  function upload() {
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, room);
+    imageSource = room.currentSrc || room.src;
+    return gl.getError() === gl.NO_ERROR;
+  }
+  if (!upload()) return null;
   const pivot = gl.getUniformLocation(program, 'pivot');
   const travel = gl.getUniformLocation(program, 'travel');
   const forward = gl.getUniformLocation(program, 'forward');
 
   return {
     prepare(bounds, centerX, centerY) {
-      const density = Math.min(window.devicePixelRatio || 1, 2520 / bounds.width);
-      canvas.width = Math.round(bounds.width * density);
-      canvas.height = Math.round(bounds.height * density);
-      gl.viewport(0, 0, canvas.width, canvas.height);
+      if (gl.isContextLost()) return false;
+      if (imageSource !== (room.currentSrc || room.src) && !upload()) return false;
+      // Preserve the parallax at high DPI without allocating a multi-megapixel flight buffer.
+      const budget = compact ? 650000 : 1250000;
+      const density = Math.min(window.devicePixelRatio || 1, compact ? 1 : 1.25,
+        Math.sqrt(budget / Math.max(1, bounds.width * bounds.height)), 1920 / bounds.width);
+      const width = Math.max(1, Math.round(bounds.width * density));
+      const height = Math.max(1, Math.round(bounds.height * density));
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+      gl.viewport(0, 0, width, height);
       gl.uniform2f(pivot, centerX / bounds.width, centerY / bounds.height);
+      return true;
+    },
+    releaseFrame() {
+      // Retain the tiny mesh/texture, release the full drawing buffer while hidden.
+      if (canvas.width !== 1 || canvas.height !== 1) { canvas.width = 1; canvas.height = 1; }
     },
     draw(scale, shiftX, shiftY) {
       if (gl.isContextLost()) return false;

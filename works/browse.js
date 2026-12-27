@@ -3,12 +3,11 @@
   const portfolio = document.getElementById('portfolio');
   // A cross-document snapshot intercepts clicks on the gallery during the return flight.
   window.addEventListener('pagereveal', event => {
-    if (!event.viewTransition || portfolio.hidden) return;
-    event.viewTransition.ready.catch(error => {
-      if (error.name !== 'AbortError') throw error;
-    });
-    event.viewTransition.skipTransition();
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    const transition = event.viewTransition;
+    if (!transition || portfolio.hidden || typeof transition.skipTransition !== 'function') return;
+    if (transition.ready && typeof transition.ready.catch === 'function') transition.ready.catch(() => {});
+    transition.skipTransition();
+    if (typeof portfolio.animate === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches)
       portfolio.animate([{opacity: 0.6}, {opacity: 1}], {duration: 220});
   });
   const title = document.getElementById('title');
@@ -24,6 +23,32 @@
   const worksHash = /^#(?:works|reel)(?:-([123]))?$/;
   const number = value => String(value).padStart(2, '0');
   let current = 0;
+  let swipeUntil = 0;
+  const squareCover = matchMedia('(max-width:760px), (max-aspect-ratio:9/10)');
+
+  // Covers do not have a src until the gallery opens. Load only the cards visible
+  // in the current layout, including the two adjacent reel cards.
+  function hydrateVisible() {
+    if (portfolio.hidden) return;
+    slides.forEach((slide, i) => {
+      if (i !== current && (!reel || Math.abs(i-current)>1)) return;
+      const image = slide.querySelector('img[data-src]');
+      if (!image) return;
+      const src = reel && squareCover.matches && image.dataset.srcSquare
+        ? image.dataset.srcSquare : image.dataset.src;
+      if (image.dataset.loadedSrc !== src) {
+        image.dataset.loadedSrc = src;
+        image.src = src;
+      }
+    });
+  }
+  if (typeof squareCover.addEventListener === 'function') squareCover.addEventListener('change', hydrateVisible);
+  else if (typeof squareCover.addListener === 'function') squareCover.addListener(hydrateVisible);
+
+  function replaceAddress(next) {
+    // Opaque local origins and embedded mirrors can prohibit rewriting history.
+    try { history.replaceState(history.state, '', next); } catch { /* navigation remains functional */ }
+  }
 
   function setView(showReel) {
     if (reel === showReel) return;
@@ -51,13 +76,14 @@
   }
 
   function syncAddress() {
+    hydrateVisible(); // During the entrance animation the gallery is visible but inert.
     if (portfolio.inert) return;
     if (portfolio.hidden && !reel) {
       setView(true);
       if (!localList) {
         const destination = new URL('reel.html', document.baseURI);
         destination.search = location.search;
-        history.replaceState(history.state, '', destination);
+        replaceAddress(destination.href);
       }
     }
     const hash = '#works-' + (current + 1);
@@ -66,7 +92,7 @@
     const visibleHash = localList && reel ? '#reel-' + (current + 1) : hash;
     const next = portfolio.hidden ? '' : visibleHash;
     if (next !== location.hash) {
-      history.replaceState(history.state, '', location.href.split('#')[0] + next);
+      replaceAddress(location.href.split('#')[0] + next);
     }
   }
 
@@ -81,6 +107,8 @@
       choices[i].setAttribute('aria-pressed', String(i === current));
     });
     count.textContent = number(current + 1) + ' / ' + number(slides.length);
+    portfolio.dataset.activeProject = slides[current].querySelector('.art').classList[1] || '';
+    track.dataset.edge = current === 0 ? 'first' : current === slides.length-1 ? 'last' : 'middle';
     syncAddress();
   }
 
@@ -96,36 +124,15 @@
   }
 
   choices.forEach((choice, i) => {
-    function openWork() {
+    choice.addEventListener('click', () => {
       select(i);
       slides[i].click();
-    }
-    choice.addEventListener('click', openWork);
-    if (reel) return;
-    choice.addEventListener('focus', () => select(i));
-    choice.addEventListener('pointermove', event => {
-      if (event.pointerType === 'mouse' && i !== current) select(i);
     });
-
-    let press;
-    function moved(point) {
-      return !press || point.identifier !== press.identifier ||
-        Math.hypot(point.clientX - press.clientX, point.clientY - press.clientY) > 10;
-    }
-    choice.addEventListener('touchstart', event => {
-      press = event.touches.length === 1 ? event.touches[0] : null;
-    }, { passive: true });
-    choice.addEventListener('touchmove', event => {
-      if (moved(event.touches[0])) press = null;
-    }, { passive: true });
-    choice.addEventListener('touchcancel', () => { press = null; });
-    choice.addEventListener('touchend', event => {
-      if (!event.cancelable) return;
-      event.preventDefault();
-      const tap = !moved(event.changedTouches[0]);
-      press = null;
-      if (tap) openWork();
-    }, { passive: false });
+    // Native button activation handles touch taps, keyboard and scroll cancellation.
+    choice.addEventListener('focus', () => { if (!reel) select(i); });
+    choice.addEventListener('pointermove', event => {
+      if (!reel && event.pointerType === 'mouse' && i !== current) select(i);
+    });
   });
 
   function bindCarousel() {
@@ -138,6 +145,7 @@
 
     slides.forEach((slide, i) => {
       slide.addEventListener('click', event => {
+        if (Date.now() < swipeUntil) { event.preventDefault(); return; }
         if (!reel || i === current) return;
         event.preventDefault();
         select(i);
@@ -152,12 +160,14 @@
     track.addEventListener('touchcancel', () => { touch = null; });
     track.addEventListener('touchend', event => {
       if (!touch) return;
-      const end = event.changedTouches[0];
+      const end = [...event.changedTouches].find(point => point.identifier === touch.identifier);
+      if (!end) { touch = null; return; }
       const dx = end.clientX - touch.clientX;
       const dy = end.clientY - touch.clientY;
       touch = null;
       if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy)) return;
       if (event.cancelable) event.preventDefault();
+      swipeUntil = Date.now() + 350;
       select(current - Math.sign(dx));
     }, { passive: false });
   }
@@ -186,6 +196,7 @@
   visibility.observe(intro, options);
   visibility.observe(portfolio, options);
   window.addEventListener('hashchange', openFromHash);
+  window.addEventListener('pageshow', hydrateVisible);
   if (worksHash.test(location.hash)) openFromHash();
   else select(0);
 })();

@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#050503">
   <title>RaigeR · Кинозал</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="handjet-ui.woff" as="font" type="font/woff" crossorigin>
   <script defer src="display.js"></script>
   <script defer src="camera.js"></script>
   <script defer src="intro.js"></script>
@@ -14,7 +15,10 @@
 <body data-mode="reel">
   <section id="intro" aria-label="Терминал RaigeR">
     <div id="scene">
-      <img id="room" src="terminal.webp" alt="" draggable="false" fetchpriority="high">
+      <picture>
+        <source media="(max-width: 700px) and (max-aspect-ratio: 4/5), (max-height: 580px) and (max-width: 1000px)" srcset="terminal-graded-mobile.webp" type="image/webp">
+        <img id="room" src="terminal-graded.webp" width="1672" height="941" alt="" draggable="false" fetchpriority="high" decoding="async">
+      </picture>
       <canvas hidden id="flight" aria-hidden="true"></canvas>
       <div id="screen">
         <div class="phosphor">
@@ -52,18 +56,18 @@
       </section>
       <div class="slides">
       <a class="slide" href="obzhig.html?from=reel" aria-label="Кромка. Открыть лендинг">
-        <span class="cover"><span class="art obzhig"><img src="ceramics.jpg" alt="Три сосуда из обожжённой глины">
+        <span class="cover"><span class="art obzhig"><img data-src="ceramics.jpg" decoding="async" alt="Три сосуда из обожжённой глины">
       <span class="clay-type">Керамическая<br>мастерская</span>
       <span class="clay-name">Кромка</span>
       <span class="clay-note">Серия «После обжига»</span></span></span>
         <span class="caption"><span>Кромка<em>Лендинг мастерской керамики</em></span><span class="enter">Открыть лендинг <b>↗</b></span></span>
       </a>
       <a class="slide" href="solar.html?from=reel" aria-label="Солнечная система. Исследовать">
-        <span class="cover"><span class="art solar"><img src="solar/cover.jpg" alt=""></span></span>
+        <span class="cover"><span class="art solar"><img data-src="solar/cover.jpg" data-src-square="solar/cover-square.jpg" decoding="async" alt=""></span></span>
         <span class="caption"><span>Солнечная система<em>Интерактивный 3D-атлас</em></span><span class="enter">Исследовать <b>↗</b></span></span>
       </a>
       <a class="slide" href="orvyn.html?from=reel" aria-label="ORVYN A1. Смотреть ролик">
-        <span class="cover"><span class="art orvyn"><img src="orvyn/cover.jpg" alt="ORVYN A1 — графитовые наушники, Sound. Refined."></span></span>
+        <span class="cover"><span class="art orvyn"><img data-src="orvyn/cover.jpg" decoding="async" alt="ORVYN A1 — графитовые наушники, Sound. Refined."></span></span>
         <span class="caption"><span>ORVYN A1<em>3D-реклама наушников</em></span><span class="enter">Смотреть ролик <b>↗</b></span></span>
       </a></div>
     </div>

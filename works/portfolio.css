@@ -12,6 +12,7 @@
   letter-spacing: normal;
   isolation: isolate;
 }
+.art img:not([src]) {visibility:hidden;}
 .art img {
   display: block;
   width: 100%;
@@ -42,6 +43,7 @@
 }
 .clay-type {
   top:9%;
+  font:500 clamp(11px,1vw,20px)/1.26 Arial,sans-serif;
   font:500 1.65cqw/1.26 Arial,sans-serif;
   color:#894127;
   text-transform:uppercase;
@@ -49,12 +51,14 @@
 }
 .clay-name {
   top:49%; transform:translateY(-50%);
+  font:400 clamp(36px,6.6vw,120px)/1 Georgia,serif;
   font:400 11cqw/1 Georgia,serif;
   letter-spacing:-.075em;
   left:3.5%;
 }
 .clay-note {
   bottom:9%;
+  font:italic clamp(14px,1.45vw,28px)/1.2 Georgia,serif;
   font:italic 2.45cqw/1.2 Georgia,serif;
   color:#804328;
 }
@@ -67,11 +71,11 @@
 @media(max-width:760px),(max-aspect-ratio:9/10) {
   [data-mode=reel] .art.obzhig img {width:100%;height:65%;top:auto;bottom:0;object-position:50% 63%;}
   [data-mode=reel] .art.obzhig::before {inset:0 0 65% 0;}
-  [data-mode=reel] .clay-type {top:14%;left:64%;font-size:2.55cqw;letter-spacing:.03em;}
-  [data-mode=reel] .clay-name {top:16%;font-size:16cqw;left:5%;}
+  [data-mode=reel] .clay-type {top:14%;left:64%;font-size:clamp(10px,2vw,18px);font-size:2.55cqw;letter-spacing:.03em;}
+  [data-mode=reel] .clay-name {top:16%;font-size:clamp(36px,12.5vw,85px);font-size:16cqw;left:5%;}
   [data-mode=reel] .clay-note {display:none;}
-  [data-mode=reel] .solar {background:#060a13 url("solar/cover-square.jpg") center/cover;}
-  [data-mode=reel] .solar img {display:none;}
+  [data-mode=reel] .solar {background:#060a13;}
+  [data-mode=reel] .solar img {object-fit:cover;}
 }
 
 /* Project 03: ORVYN A1 */

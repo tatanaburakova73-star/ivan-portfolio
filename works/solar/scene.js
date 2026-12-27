@@ -115,19 +115,27 @@ function createAtlasScene(data, report, reduced) {
       #endif
       gl_FragColor=vec4(tint,alpha*opacity*(1.-smoothstep(.76*scale,scale,d)));
     }`;
-  let renderer, camera, scene, T, sphere;
+  let renderer, camera, scene, T, sphere, detailSphere;
+  const economy=matchMedia('(pointer:coarse)').matches ||
+    (navigator.deviceMemory && navigator.deviceMemory<=4) ||
+    (navigator.hardwareConcurrency && navigator.hardwareConcurrency<=4) ||
+    !!(navigator.connection && navigator.connection.saveData);
+  const lite=file=>file.replace(/\.jpg$/,'.lite.jpg');
+  const recentDetails=[];
+  let lastDraw=0, deviceRatio=0;
   let width, height, portrait, coords, fallback=false, current=-1, zoom=1, elapsed=0;
   let previous=0, flight, motion=!reduced.matches, raf=0;
   const objects=[], textures=new Map();
   let imagesDone=0, totalMaps=0, failed=0;
   const skyImage = new Image();
   skyImage.onload=()=>{if(width) drawSky()};
-  skyImage.src='solar/maps/stars_milky_way.jpg';
+  skyImage.src='solar/maps/stars_milky_way.lite.jpg';
   function drawSky() {
-    const ratio=Math.min(2,window.devicePixelRatio || 1);
+    const ratio=Math.min(economy?1.25:1.75,window.devicePixelRatio || 1,Math.sqrt((economy?1200000:2200000)/(width*height)));
     stars.width=Math.ceil(width*ratio);
     stars.height=Math.ceil(height*ratio);
     const ctx=stars.getContext('2d',{alpha:false});
+    if(!ctx)return;
     ctx.scale(ratio,ratio);
     ctx.fillStyle='#03060d';
     ctx.fillRect(0,0,width,height);
@@ -153,7 +161,7 @@ function createAtlasScene(data, report, reduced) {
     glow(.71*width,.37*height,width*.57,'rgba(58,94,152,.22)');
     glow(.41*width,.59*height,height*.53,'rgba(96,65,58,.15)');
     glow(.95*width,.72*height,height*.64,'rgba(21,51,93,.15)');
-    for(let i=0;i<Math.max(740,width*height/575);i++){
+    for(let i=0;i<Math.min(economy?2100:4200,Math.max(740,width*height/575));i++){
       const x=random()*width,y=random()*height;
       const mag=Math.pow(random(),6);
       ctx.fillStyle='rgba(201,221,255,'+(.15+mag*.77)+')';
@@ -174,7 +182,7 @@ function createAtlasScene(data, report, reduced) {
       ctx.beginPath();ctx.ellipse(0,0,radius,radius*squash,0,0,TAU);ctx.stroke();
     }
     const beltRadius=mix(radii[4],radii[5],.42);
-    for(let i=0;i<(portrait?2100:5700);i++){
+    for(let i=0;i<(economy?1600:portrait?2100:4000);i++){
       const a=random()*TAU,r=beltRadius*(1+(random()+random()-1)*.063);
       const x=r*Math.cos(a),y=r*Math.sin(a)*squash;
       const sz=.35+Math.pow(random(),4)*1.3;
@@ -187,38 +195,116 @@ function createAtlasScene(data, report, reduced) {
     fade.addColorStop(0,'rgba(3,6,12,.76)');fade.addColorStop(1,'rgba(3,6,12,0)');
     ctx.fillStyle=fade;ctx.fillRect(0,0,width,height);
   }
-  function map(file) {
-    if(textures.has(file))return textures.get(file);
+  // The overview uses small power-of-two maps. Full surfaces are requested
+  // only on focus, with separate pre-generated data scripts for file:// origins.
+  function mapSource(file) {
+    if(location.protocol!=='file:')return Promise.resolve('solar/maps/'+file);
+    if(window.LOCAL_MAPS && window.LOCAL_MAPS[file])return Promise.resolve(window.LOCAL_MAPS[file]);
+    return new Promise(done=>{
+      const script=document.createElement('script');
+      script.src='solar/offline/'+file+'.js';
+      script.onload=()=>{done(window.LOCAL_MAPS && window.LOCAL_MAPS[file]);script.remove()};
+      script.onerror=()=>{done(null);script.remove()};
+      document.head.append(script);
+    });
+  }
+  function map(file,onLoad,detail=false) {
+    const cached=textures.get(file);
+    if(cached){
+      if(onLoad){
+        if(cached.state==='ready')onLoad(cached.texture);
+        else if(cached.state==='pending')cached.callbacks.push(onLoad);
+      }
+      return cached.texture;
+    }
+    const tex=new T.Texture();
+    // Same wrapping/filtering as TextureLoader; lite images are power-of-two.
+    tex.wrapS=file.endsWith('.png')?T.ClampToEdgeWrapping:T.RepeatWrapping;
+    // Saturn's ring strip is non-power-of-two; keep it WebGL 1 compatible.
+    if(file.endsWith('.png')){tex.generateMipmaps=false;tex.minFilter=T.LinearFilter}
+    tex.anisotropy=Math.min(economy?2:4,renderer.capabilities.getMaxAnisotropy());
+    const entry={texture:tex,state:'pending',callbacks:onLoad?[onLoad]:[],detail,discarded:false};
+    textures.set(file,entry);
     totalMaps++;
     const finish = error => {
-      if(error)failed++;
+      if(entry.state!=='pending')return;
+      entry.state=error?'error':'ready';
+      if(error&&!entry.discarded)failed++;
       imagesDone++;
+      if(location.protocol==='file:'&&window.LOCAL_MAPS)delete window.LOCAL_MAPS[file];
+      if(!error&&!entry.discarded)entry.callbacks.forEach(cb=>cb(tex));
+      entry.callbacks.length=0;
       if(fallback)return;
-      if(imagesDone===totalMaps){
-        window.LOCAL_MAPS=undefined;
-        report(failed?'Не все карты загружены. Показаны условные цвета.':'',false);
-      } else report('Загрузка карт  '+Math.round(100*imagesDone/totalMaps)+'%',false);
+      if(imagesDone===totalMaps)
+        report(failed?'Не все карты загружены. Показаны доступные текстуры.':'',false);
+      else report('Загрузка карт  '+Math.round(100*imagesDone/totalMaps)+'%',false);
       requestDraw();
     };
-    const source=window.LOCAL_MAPS?.[file] || ('solar/maps/'+file);
-    const tex=new T.TextureLoader().load(source,()=>finish(false),undefined,()=>finish(true));
-    tex.wrapS=T.RepeatWrapping;
-    tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
-    textures.set(file,tex);
+    mapSource(file).then(source=>{
+      if(entry.discarded){finish(false);return}
+      if(!source){finish(true);return}
+      new T.ImageLoader().load(source,img=>{
+        if(!entry.discarded){tex.image=img;tex.needsUpdate=true}
+        finish(false);
+      },undefined,()=>finish(true));
+    },()=>finish(true));
     return tex;
+  }
+  function fullMaps(index){
+    if(index<0)return {};
+    const item=data[index];
+    return index===3
+      ? {surface:item.map+'.jpg',night:'earth_nightmap.jpg',clouds:'earth_clouds.jpg'}
+      : {surface:item.map+'.jpg'};
+  }
+  function restoreOverview(index){
+    const entry=objects[index];
+    if(!entry)return;
+    for(const key of Object.keys(entry.base))entry.uniforms[key].value=entry.base[key];
+    entry.body.geometry=sphere;
+  }
+  function loadDetail(index){
+    const entry=objects[index];
+    if(!entry)return;
+    if(!detailSphere)detailSphere=new T.SphereGeometry(1,economy?64:96,economy?40:64);
+    entry.body.geometry=detailSphere;
+    const existing=recentDetails.indexOf(index);
+    if(existing>=0)recentDetails.splice(existing,1);
+    recentDetails.unshift(index);
+    recentDetails.length=Math.min(2,recentDetails.length);
+    // Keep at most the two most recently explored planets' high-resolution maps.
+    const retain=new Set();
+    recentDetails.forEach(i=>Object.values(fullMaps(i)).forEach(file=>retain.add(file)));
+    for(const [file,cached] of textures){
+      if(cached.detail&&!retain.has(file)){
+        cached.discarded=true;
+        cached.callbacks.length=0;
+        cached.texture.dispose();
+        textures.delete(file);
+      }
+    }
+    for(const [key,file] of Object.entries(fullMaps(index))){
+      map(file,texture=>{
+        if(!fallback&&current===index){
+          entry.uniforms[key].value=texture;
+          requestDraw();
+        }
+      },true);
+    }
   }
   function color(rgb){return new T.Vector3(...rgb)}
   function mesh(item,index) {
     const group=new T.Group();
     const axis=new T.Group();
-    const surface=map(item.map+'.jpg');
+    const surface=map(lite(item.map+'.jpg'));
+    const base={surface};
     const lightDir=new T.Vector3();
     const opacity={value:1},time={value:0};
     const uniforms={surface:{value:surface},rim:{value:color(item.rim)},lightDir:{value:lightDir},
       opacity,time,loaded:{value:0},tint:{value:color(item.tint)}};
     if(index===3){
-      uniforms.night={value:map('earth_nightmap.jpg')};
-      uniforms.clouds={value:map('earth_clouds.jpg')};
+      uniforms.night={value:base.night=map(lite('earth_nightmap.jpg'))};
+      uniforms.clouds={value:base.clouds=map(lite('earth_clouds.jpg'))};
     }
     const mat=new T.ShaderMaterial({
       vertexShader:shaderVertex,fragmentShader:shaderFragment,uniforms,
@@ -240,7 +326,7 @@ function createAtlasScene(data, report, reduced) {
     glow.renderOrder=0;
     let ring;
     if(index===6){
-      const shape=new T.RingGeometry(1.19,2.28,220,1);
+      const shape=new T.RingGeometry(1.19,2.28,economy?112:160,1);
       const position=shape.attributes.position;
       for(let j=0;j<position.count;j++){
         const d=Math.hypot(position.getX(j),position.getY(j));
@@ -257,7 +343,7 @@ function createAtlasScene(data, report, reduced) {
       axis.rotation.order='ZXY';
       axis.rotation.x=.30;
     }
-    return {group,axis,body,uniforms,glow,ring,angle:body.rotation.y};
+    return {group,axis,body,uniforms,base,glow,ring,angle:body.rotation.y};
   }
   let moon;
   function enableFallback(){
@@ -265,26 +351,32 @@ function createAtlasScene(data, report, reduced) {
     targets.style.opacity='1';
     fallback=true;
     motion=false;flight=null;
+    if(raf)cancelAnimationFrame(raf);
+    raf=0;
     canvas.hidden=true;still.hidden=false;
+    try{if(renderer)renderer.dispose()}catch{}
     const content=data.map(item=>{
       const img=new Image();
-      img.src='solar/stills/'+item.map+'.png';
+      img.src='solar/stills/'+item.map+'.lite.png';
+      img.dataset.detailSrc='solar/stills/'+item.map+'.png';
+      img.decoding='async';
       img.alt='';
       return img;
     });
-    still.replaceChildren(...content);
+    still.textContent="";
+    still.append(...content);
     report('Режим без WebGL',true);
-    if(width)layout();
+    if(width)layout(true);
   }
   function init() {
     try{
       T=window.THREE;
       if(!T||(location.protocol==='file:'&&!window.LOCAL_MAPS))return enableFallback();
-      renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+      renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:!economy,powerPreference:economy?'low-power':'default'});
       renderer.setClearColor(0,0);
       camera=new T.PerspectiveCamera(29,1,.05,580);
       scene=new T.Scene();
-      sphere=new T.SphereGeometry(1,96,64);
+      sphere=new T.SphereGeometry(1,economy?32:48,economy?20:32);
       data.forEach((item,i)=>{const entry=mesh(item,i);objects.push(entry);scene.add(entry.group)});
       moon=mesh({map:'moon',rim:[.21,.23,.26],tint:[.55,.54,.52]},9);
       scene.add(moon.group);
@@ -334,14 +426,21 @@ function createAtlasScene(data, report, reduced) {
     const point=focusPoint(current,zoom);
     [...still.children].forEach((img,i)=>{
       img.hidden=current!==-1&&current!==i;
+      if(current===i&&img.dataset.detailSrc){
+        const full=img.dataset.detailSrc;delete img.dataset.detailSrc;
+        img.onerror=()=>{img.onerror=null;img.src='solar/stills/'+data[i].map+'.lite.png'};
+        img.src=full;
+      }
       const {x,y,r}=current===-1?coords[i]:point;
       img.style.cssText='left:'+x+'px;top:'+y+'px;width:'+r*(i===6?4.7:2.5)+'px';
     });
     stars.style.opacity=current<0?'1':'.4';
   }
-  function layout(){
-    width=host.clientWidth;height=host.clientHeight;
-    if(!width||!height)return;
+  function layout(force=false){
+    const w=host.clientWidth,h=host.clientHeight,ratio=window.devicePixelRatio||1;
+    if(!w||!h)return;
+    if(!force&&w===width&&h===height&&ratio===deviceRatio)return;
+    width=w;height=h;deviceRatio=ratio;
     portrait=window.matchMedia('(max-aspect-ratio:11/10)').matches;
     coords=arrange();
     labels.forEach((element,i)=>{
@@ -351,7 +450,7 @@ function createAtlasScene(data, report, reduced) {
     });
     drawSky();
     if(fallback){showStill();return}
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,1.8,Math.sqrt(3300000/(width*height))));
+    renderer.setPixelRatio(Math.min(deviceRatio,economy?1.25:1.65,Math.sqrt((economy?1400000:2400000)/(width*height))));
     renderer.setSize(width,height,false);
     camera.aspect=width/height;
     camera.updateProjectionMatrix();
@@ -372,8 +471,12 @@ function createAtlasScene(data, report, reduced) {
     if(fallback){
       targets.style.opacity='1';
       showStill();
-      if(index>=0&&!reduced.matches)still.children[index].animate([{opacity:0,scale:'.88'},{opacity:1,scale:'1'}],{duration:380});
+      if(index>=0&&!reduced.matches&&still.children[index]&&typeof still.children[index].animate==='function')still.children[index].animate([{opacity:0,scale:'.88'},{opacity:1,scale:'1'}],{duration:380});
       return;
+    }
+    if(from!==index){
+      if(from>=0)restoreOverview(from);
+      if(index>=0)loadDetail(index);
     }
     const to=focusPoint(index,zoom).cam;
     const changing=from!==index;
@@ -407,6 +510,10 @@ function createAtlasScene(data, report, reduced) {
   function render(now){
     raf=0;
     if(fallback||document.hidden)return;
+    // Avoid full-speed 120/144 Hz work on the overview or constrained GPUs.
+    const interval=1000/(flight||current>=0?(economy?40:60):30);
+    if((motion||flight)&&lastDraw&&now-lastDraw<interval-3){requestDraw();return}
+    lastDraw=now;
     const dt=Math.min(.09,(now-previous)/1000);
     previous=now;
     if(motion)elapsed+=dt;
@@ -462,7 +569,7 @@ function createAtlasScene(data, report, reduced) {
       moon.uniforms.loaded.value=moon.uniforms.surface.value.image?1:0;
       moon.uniforms.lightDir.value.copy(earth.uniforms.lightDir.value);
     }
-    renderer.render(scene,camera);
+    try{renderer.render(scene,camera)}catch(error){console.warn("3D render unavailable",error);enableFallback();return}
     if(!arriving)targets.style.opacity=String(smooth(clamp((progress-.8)*5)));
     if(progress>=1)flight=null;
     if(motion||flight)requestDraw();
@@ -479,10 +586,12 @@ function createAtlasScene(data, report, reduced) {
   }
   init();
   layout();
-  new ResizeObserver(layout).observe(host);
-  document.fonts.ready.then(layout);
+  if(typeof ResizeObserver==='function')new ResizeObserver(()=>layout()).observe(host);
+  else window.addEventListener('resize',()=>layout());
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>layout(true));
   document.addEventListener('visibilitychange',()=>{
-    if(!document.hidden){previous=performance.now();requestDraw()}
+    if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0}
+    else{previous=performance.now();lastDraw=0;requestDraw()}
   });
   return {flyTo, rotate, layout, setPlaying(play){motion=play&&!fallback;requestDraw()},
     get fallback(){return fallback}};

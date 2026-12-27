@@ -1,6 +1,6 @@
 @font-face {
   font-family: Handjet;
-  src: url("handjet.ttf") format("truetype");
+  src: url("handjet-ui.woff") format("woff"), url("handjet.ttf") format("truetype");
   font-weight: 400 700;
   font-display: swap;
 }
@@ -42,6 +42,8 @@ button:focus-visible { outline: 1px dashed currentColor; outline-offset: .3em; }
 }
 #scene {
   position: absolute;
+  width: clamp(160vh, 100vw, 194vh);
+  height: 100vh;
   width: clamp(160dvh, 100vw, 194dvh);
   height: 100dvh;
   user-select: none;
@@ -52,7 +54,7 @@ button:focus-visible { outline: 1px dashed currentColor; outline-offset: .3em; }
   width: 100%;
   height: 100%;
   pointer-events: none;
-  filter: saturate(.72) brightness(.84);
+  /* The color grade is baked into the responsive room images, avoiding a live filter. */
 }
 #switch {
   position: absolute;
@@ -83,12 +85,15 @@ button:focus-visible { outline: 1px dashed currentColor; outline-offset: .3em; }
 #screen::before {
   content: "";
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 18%;
   pointer-events: none;
-  background: linear-gradient(transparent 42%, #ffad2a07 49%, #ffb53909 50%, transparent 52%);
-  background-size: 100% 210%;
+  background: linear-gradient(transparent 2%, #ffad2a07 45%, #ffb53909 52%, transparent 80%);
   animation: sweep 12s linear infinite;
 }
+.entering #screen::before { animation-play-state: paused; }
 .phosphor {
   position: absolute;
   inset: 9.5% 8% 7.5%;
@@ -101,6 +106,7 @@ button:focus-visible { outline: 1px dashed currentColor; outline-offset: .3em; }
   animation: power .46s ease-out both;
 }
 .logo { width: 60%; line-height: 0; }
+.logo-fallback { font: 700 1.8em/1 monospace; color: #ffaf34; }
 .logo canvas {
   width: 100%;
   height: auto;
@@ -154,7 +160,7 @@ button:focus-visible { outline: 1px dashed currentColor; outline-offset: .3em; }
 #command:focus-within { border-color: #cf821e; }
 #command:focus-within input::placeholder { opacity: .43; letter-spacing: 0; }
 #command:focus-within button { display: block; min-width: 6cqw; }
-#command:not(:focus-within):has(input:placeholder-shown) label::after {
+#command:not(:focus-within)[data-empty="true"] label::after {
   content: "";
   display: inline-block;
   margin-left: .95cqw;
@@ -191,7 +197,7 @@ button:focus-visible { outline: 1px dashed currentColor; outline-offset: .3em; }
 #back { font-size: clamp(16px, 2vw, 32px); padding: .5em; }
 #back:hover { color: #ffdb8d; }
 @keyframes blink { 50% { opacity: 0; } }
-@keyframes sweep { from { background-position: 0 100%; } to { background-position: 0 0; } }
+@keyframes sweep { from { transform: translateY(550%); } to { transform: translateY(-100%); } }
 @keyframes power {
   0% { transform: scale(.2, .005); }
   45% { transform: scale(.99,.025); }
@@ -199,15 +205,15 @@ button:focus-visible { outline: 1px dashed currentColor; outline-offset: .3em; }
   100% { transform: none; }
 }
 @media (min-aspect-ratio: 194/100) {
-  #room, #flight { mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent); }
+  #room, #flight { -webkit-mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent); mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent); }
   
 }
 @media (max-aspect-ratio: 5/4) {
-  #scene { width: min(212vw, 172dvh); height: min(124vw, 100dvh); }
+  #scene { width: min(212vw, 172vh); height: min(124vw, 100vh); width: min(212vw, 172dvh); height: min(124vw, 100dvh); }
 }
 @media (max-aspect-ratio: 4/5) {
   #scene { width: 231vw; height: 142vw; }
-  #room, #flight { mask-image: linear-gradient(transparent, black 4%, black 93%, transparent); }
+  #room, #flight { -webkit-mask-image: linear-gradient(transparent, black 4%, black 93%, transparent); mask-image: linear-gradient(transparent, black 4%, black 93%, transparent); }
   
 }
 @media (any-pointer: coarse) {
@@ -223,4 +229,26 @@ button:focus-visible { outline: 1px dashed currentColor; outline-offset: .3em; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+/* CSS container units are used when supported; older engines keep the same scaled CRT layout. */
+@supports not (font-size: 1cqw) {
+  #screen { --crt-unit: clamp(.576vh, .36vw, .6984vh); }
+  .phosphor { font-size: calc(4.25 * var(--crt-unit)); }
+  .logo canvas { filter: drop-shadow(0 0 calc(.7 * var(--crt-unit)) #ffa32f59); }
+  .role { margin-top: calc(2.5 * var(--crt-unit)); font-size: calc(4.7 * var(--crt-unit)); }
+  #start { margin-top: calc(2.7 * var(--crt-unit)); padding-block: calc(.6 * var(--crt-unit)); }
+  #reply { margin-top: calc(2.8 * var(--crt-unit)); font-size: calc(3.7 * var(--crt-unit)); }
+  #command { padding-top: calc(3 * var(--crt-unit)); font-size: calc(3.72 * var(--crt-unit)); }
+  #command label { width: calc(4.3 * var(--crt-unit)); }
+  #command:focus-within button { min-width: calc(6 * var(--crt-unit)); }
+  #command:not(:focus-within)[data-empty="true"] label::after { margin-left: calc(.95 * var(--crt-unit)); }
+  @media (max-aspect-ratio: 5/4) { #screen { --crt-unit: min(.7632vw,.6192vh); } }
+  @media (max-aspect-ratio: 4/5) { #screen { --crt-unit: .8316vw; } }
+  @media (max-width: 700px), (max-height: 580px) {
+    .phosphor { font-size: calc(5.45 * var(--crt-unit)); }
+    .role { font-size: calc(5.65 * var(--crt-unit)); }
+    #command { font-size: calc(4.95 * var(--crt-unit)); }
+    #reply { font-size: calc(4.2 * var(--crt-unit)); }
+    #command label { width: calc(5.2 * var(--crt-unit)); }
+  }
 }

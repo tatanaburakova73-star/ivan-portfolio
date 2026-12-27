@@ -3,7 +3,7 @@
 *{box-sizing:border-box}
 :root{color-scheme:dark;--edge:clamp(24px,5.25vw,112px);--gold:#ffbf7e;--grey:#b0bbcc;--rail:clamp(92px,12.4vh,138px);font:500 16px/1.5 Manrope,sans-serif;color:#f6f7fc;background:#05070c}
 body,h1,h2,p,dl,dd{margin:0}
-body,main{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden}
+body,main{position:relative;width:100%;height:100vh;height:100vh;height:100dvh;overflow:hidden}
 body{isolation:isolate}
 button,a{font:inherit;color:inherit;cursor:pointer;background:none;border:0;text-decoration:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:44px;transition:color .25s,background-color .3s,border-color .3s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button:hover,a:hover{color:var(--gold)}
@@ -48,7 +48,7 @@ header>*{pointer-events:auto}
 .kicker::before{content:"";width:34px;height:1px;background:currentColor}
 h1,h2{font-weight:480;line-height:.98;letter-spacing:-.06em}
 h1{font-size:clamp(46px,min(6.6vw,10.5vh),152px);margin:2.1vh 0 3.6vh -.055em}
-#launch,#overview{border-radius:40px;border:1px solid #e3eaff60;background:#1317224d;font-size:clamp(14px,1vw,18px);padding:0 23px;height:clamp(46px,6vh,60px);gap:22px;backdrop-filter:blur(8px)}
+#launch,#overview{border-radius:40px;border:1px solid #e3eaff60;background:#1317224d;font-size:clamp(14px,1vw,18px);padding:0 23px;height:clamp(46px,6vh,60px);gap:22px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #launch svg{color:var(--gold);transition:transform .3s}
 #overview{gap:10px}
 #overview svg{color:var(--gold);width:24px;height:24px}
@@ -63,11 +63,11 @@ dt{color:var(--grey)}
 dd{font-weight:650;font-variant-numeric:tabular-nums}
 #zoom{right:calc(var(--edge) - 6px);top:44%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
 #guide{right:var(--edge);bottom:calc(var(--rail) + 4vh);display:flex;align-items:center;gap:10px}
-#guide button,#zoom button{border:1px solid #ffffff4d;width:clamp(46px,3.5vw,64px);aspect-ratio:1;border-radius:50%;background:#090b1460;backdrop-filter:blur(6px)}
+#guide button,#zoom button{border:1px solid #ffffff4d;width:clamp(46px,3.5vw,64px);aspect-ratio:1;border-radius:50%;background:#090b1460;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #zoom button{width:44px}
 #hint{font-size:clamp(13px,1vw,18px);font-weight:500;letter-spacing:.02em;color:#c2ccdb;margin-right:12px}
 #message{top:11.5%;right:var(--edge);color:var(--grey);font-size:13px;text-align:right;max-width:45%;pointer-events:none}
-#route{left:0;right:0;bottom:0;height:var(--rail);display:flex;padding:0 calc(var(--edge) - 1.5vw) env(safe-area-inset-bottom);background:linear-gradient(0deg,#060911f2,#06091199);backdrop-filter:blur(16px);border-top:1px solid #dde7ff30;overflow:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+#route{left:0;right:0;bottom:0;height:var(--rail);display:flex;padding:0 calc(var(--edge) - 1.5vw) env(safe-area-inset-bottom,0px);background:linear-gradient(0deg,#060911f2,#06091199);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid #dde7ff30;overflow:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 #route::-webkit-scrollbar{display:none}
 #route button{position:relative;flex:1 0 auto;min-width:76px;color:#abb4c6;font-size:clamp(12px,.96vw,18px);font-weight:550;flex-direction:column;gap:clamp(5px,1vh,14px);padding:5px 6px;touch-action:pan-x;scroll-snap-align:center}
 #route button::before{content:"";height:2px;width:62%;top:0;position:absolute;transform:scaleX(0);background:var(--gold);transition:transform .25s}
@@ -81,8 +81,8 @@ dd{font-weight:650;font-variant-numeric:tabular-nums}
 .mini.sun i{background:var(--image) center/cover;box-shadow:0 0 8px #f80b}
 .mini.saturn::after{content:"";position:absolute;width:42px;height:9px;border:2px solid #d6c6ab;transform:rotate(-24deg);border-radius:100%;border-top-color:transparent}
 #route button:hover .mini{transform:scale(1.15)}
-dialog{background:#111621;color:#e9ecf4;max-width:min(515px,92%);max-height:88dvh;border:1px solid #ffffff23;border-radius:20px;padding:clamp(22px,4vw,36px);font-size:15px;line-height:1.65}
-dialog::backdrop{background:#010309ad;backdrop-filter:blur(8px)}
+dialog{background:#111621;color:#e9ecf4;max-width:min(515px,92%);max-height:88vh;max-height:88dvh;border:1px solid #ffffff23;border-radius:20px;padding:clamp(22px,4vw,36px);font-size:15px;line-height:1.65}
+dialog::backdrop{background:#010309ad;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 dialog h2{font-size:38px;margin-block:16px}
 dialog p{margin:14px 0;color:#d6dbe6}
 dialog a{display:inline;color:var(--gold);text-decoration:underline;text-underline-offset:3px}
@@ -103,18 +103,19 @@ dialog a{display:inline;color:var(--gold);text-decoration:underline;text-underli
   #guide{bottom:calc(var(--rail) + 2vh)}
 }
 @media(max-aspect-ratio:11/10){
-  :root{--edge:5.7vw;--rail:clamp(84px,10.7dvh,114px)}
-  header{top:max(13px,env(safe-area-inset-top))}
+  :root{--edge:5.7vw;--rail:clamp(84px,10.7vh,114px)}
+  @supports(height:100dvh){:root{--rail:clamp(84px,10.7dvh,114px)}}
+  header{top:max(13px,env(safe-area-inset-top,0px))}
   #home{top:13%;max-width:90%}
-  h1{font-size:min(12.6vw,7.8dvh);margin:1.7dvh 0 2.4dvh -.05em}
-  #detail{width:calc(100% - 2*var(--edge));max-width:none;top:auto;bottom:calc(var(--rail) + 2.2dvh);transform:none}
-  #detail h2{font-size:clamp(38px,6dvh,70px);margin:1.1dvh 0 1.4dvh -.05em}
-  #description{font-size:clamp(14px,1.85dvh,20px);line-height:1.45;max-width:36em}
-  dl{display:flex;gap:4px;justify-content:space-between;border-top:1px solid #ffffff26;margin:2.1dvh 0 2.6dvh;padding-top:1.6dvh;font-size:clamp(12px,3.3vw,18px)}
+  h1{font-size:min(12.6vw,7.8vh);font-size:min(12.6vw,7.8dvh);margin:1.7vh 0 2.4vh -.05em;margin:1.7dvh 0 2.4dvh -.05em}
+  #detail{width:calc(100% - 2*var(--edge));max-width:none;top:auto;bottom:calc(var(--rail) + 2.2vh);bottom:calc(var(--rail) + 2.2dvh);transform:none}
+  #detail h2{font-size:clamp(38px,6vh,70px);font-size:clamp(38px,6dvh,70px);margin:1.1vh 0 1.4vh -.05em;margin:1.1dvh 0 1.4dvh -.05em}
+  #description{font-size:clamp(14px,1.85vh,20px);font-size:clamp(14px,1.85dvh,20px);line-height:1.45;max-width:36em}
+  dl{display:flex;gap:4px;justify-content:space-between;border-top:1px solid #ffffff26;margin:2.1vh 0 2.6vh;margin:2.1dvh 0 2.6dvh;padding-top:1.6vh;padding-top:1.6dvh;font-size:clamp(12px,3.3vw,18px)}
   dl div{display:block;padding:0;border:0}
   dt{font-size:.92em;margin-bottom:.3em}
   #zoom{right:3.4%;top:27%}
-  #guide{bottom:calc(var(--rail) + 2.2dvh)}
+  #guide{bottom:calc(var(--rail) + 2.2vh);bottom:calc(var(--rail) + 2.2dvh)}
   #hint{display:none}
   #route{padding-inline:6px;scroll-snap-type:x proximity}
   #route button{min-width:clamp(76px,18vw,96px)}
@@ -144,7 +145,7 @@ dialog a{display:inline;color:var(--gold);text-decoration:underline;text-underli
   #detail h2{font-size:35px}
   #guide button{width:42px;min-height:42px}
   :root{--rail:76px}
-  dl{font-size:clamp(10px,3.1vw,13px);margin:1.55dvh 0;padding-top:1.2dvh}
+  dl{font-size:clamp(10px,3.1vw,13px);margin:1.55vh 0;margin:1.55dvh 0;padding-top:1.2vh;padding-top:1.2dvh}
 }
 @media(max-height:480px) and (min-aspect-ratio:11/10){
   :root{--rail:60px;--edge:4vw}
@@ -184,10 +185,18 @@ body.still #message{background:#050811bb;padding-inline:6px;border-radius:4px}
   #launch{font-size:13px;padding:0 12px;gap:7px;min-height:40px;height:40px}
 }
 
-#still img:first-child{mask-image:radial-gradient(closest-side,black 82%,transparent 100%)}
+#still img:first-child{-webkit-mask-image:radial-gradient(closest-side,black 82%,transparent 100%);mask-image:radial-gradient(closest-side,black 82%,transparent 100%)}
 
 body.magnified main::after{background:linear-gradient(90deg,rgba(3,5,11,.94) 12%,rgba(3,5,11,.72) 36%,transparent 55%)}
 @media(max-aspect-ratio:11/10){
   body.magnified main::after{background:linear-gradient(0deg,#050811 10%,#050811de 43%,transparent 67%)}
 }
 @media(prefers-reduced-motion:reduce){*::before,*::after{transition:none!important}}
+
+/* Non-modal fallback for browsers without HTMLDialogElement.showModal. */
+dialog.dialog-fallback[open]{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:10;margin:0;box-shadow:0 0 0 100vmax #010309ad}
+.atlas-static{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media(pointer:coarse){
+  #route{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(0deg,#060911f8,#060911df)}
+  #launch,#overview,#guide button,#zoom button{-webkit-backdrop-filter:none;backdrop-filter:none}
+}

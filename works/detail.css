@@ -20,15 +20,17 @@ a:hover {color:#fff;}
 .studio-site {view-transition-name:work;}
 ::view-transition-group(work) {animation-duration:.46s;animation-timing-function:cubic-bezier(.3,.72,.24,1);}
 ::view-transition-old(root),::view-transition-new(root) {animation-duration:.35s;}
-.studio-site {display:block;border:0;width:100%;height:calc(100dvh - 64px);background:#f5f0e7;}
+.studio-site {display:block;border:0;width:100%;height:calc(100vh - 64px);height:calc(100dvh - 64px);background:#f5f0e7;}
 @media(max-width:900px){
   header {font-size:14px;gap:4px;}
 }
 @media(max-width:520px) {
   header {grid-template-columns:1fr 1fr;height:52px;}
   header span {display:none;}
-  .studio-site {height:calc(100dvh - 52px);}
+  .studio-site {height:calc(100vh - 52px);height:calc(100dvh - 52px);}
 }
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after {animation:none!important;transition:none!important;view-transition-name:none!important;}
 }
+
+[hidden] {display:none!important;}

@@ -1,6 +1,7 @@
 (() => {
   const logo = document.querySelector('.logo canvas');
-  const ctx = logo.getContext('2d');
+  const ctx = logo?.getContext('2d');
+  if (ctx) {
   // Custom pixel wordmark: keep the exact display spelling RaigeR.
   const R = [
     '11111100','11111110','11000110','11000110','11111110',
@@ -42,10 +43,21 @@
   ctx.fillStyle = 'rgba(86,35,0,.54)';
   for (let y = 8; y < logo.height; y += cellY) ctx.fillRect(0, y, logo.width, 2);
 
+  } else if (logo) {
+    const fallback = document.createElement('span');
+    fallback.className = 'logo-fallback';
+    fallback.textContent = 'RaigeR';
+    logo.replaceWith(fallback);
+  }
+
   const prompt = document.getElementById('prompt');
   const start = document.getElementById('start');
   const reply = document.getElementById('reply');
   const intro = document.getElementById('intro');
+  const form = document.getElementById('command');
+  const empty = () => { form.dataset.empty = String(!prompt.value); };
+  prompt.addEventListener('input', empty);
+  empty();
   const hint = 'Введи «работы», «подход», «обо мне» или «контакты»';
   const compactHint = 'Введи «работы» или «обо мне»';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -58,17 +70,21 @@
     prompt.placeholder = placeholder();
   }
   function typeHint() {
-    if (reduced.matches || document.activeElement === prompt || intro.hidden) {
+    if (reduced.matches || document.hidden || document.activeElement === prompt || intro.hidden) {
       showHint();
       return;
     }
     const label = placeholder();
-    prompt.placeholder = label.slice(0, ++typed);
-    if (typed < label.length) timer = setTimeout(typeHint, 43);
+    prompt.placeholder = label.slice(0, typed += 2);
+    if (typed < label.length) timer = setTimeout(typeHint, 78);
   }
   if (reduced.matches) showHint();
   else timer = setTimeout(typeHint, 920);
-  narrow.addEventListener('change', showHint);
+  const watchMedia = (query, fn) => query.addEventListener ? query.addEventListener('change', fn) : query.addListener?.(fn);
+  watchMedia(narrow, showHint);
+  watchMedia(reduced, showHint);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) showHint(); });
+  new MutationObserver(() => { if (intro.hidden) showHint(); }).observe(intro, { attributes: true, attributeFilter: ['hidden'] });
   prompt.addEventListener('focus', showHint);
 
   const answers = new Map([
@@ -83,6 +99,7 @@
     event.preventDefault();
     const command = prompt.value.trim().toLowerCase().replace(/\s+/g, ' ');
     prompt.value = '';
+    empty();
     if (command === 'работы' || command === 'портфолио' || command === 'кинозал') {
       prompt.blur();
       start.click();
@@ -94,6 +111,7 @@
     if (intro.hidden || intro.inert || event.ctrlKey || event.altKey || event.metaKey) return;
     if (event.key === 'Escape') {
       prompt.value = '';
+      empty();
       reply.textContent = '';
       prompt.blur();
     } else if (event.key.length === 1 && event.key !== ' ' && !event.isComposing && document.activeElement !== prompt) {

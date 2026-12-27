@@ -44,19 +44,19 @@
       <div id="targets" aria-hidden="true"></div>
     </div>
     <header>
-      <button id="brand" aria-label="Обзор Солнечной системы"><svg><use href="#logo"/></svg>ОРБИТА</button>
-      <a id="return" href="reel.html#works-2"><svg><use href="#left"/></svg>К работам</a>
+      <button id="brand" aria-label="Обзор Солнечной системы"><svg><use href="#logo" xlink:href="#logo"/></svg>ОРБИТА</button>
+      <a id="return" href="reel.html#works-2"><svg><use href="#left" xlink:href="#left"/></svg>К работам</a>
       <div class="tools">
-        <button id="motion" title="Остановить вращение" aria-label="Остановить вращение"><svg><use href="#pause"/></svg></button>
-        <button id="sound" title="Звук" aria-label="Звук" aria-pressed="false"><svg><use href="#wave"/></svg></button>
-        <button id="help" title="Об атласе и управлении" aria-label="Об атласе и управлении"><svg><use href="#info"/></svg></button>
-        <button id="fullscreen" title="На весь экран" aria-label="На весь экран"><svg><use href="#expand"/></svg></button>
+        <button id="motion" title="Остановить вращение" aria-label="Остановить вращение"><svg><use href="#pause" xlink:href="#pause"/></svg></button>
+        <button id="sound" title="Звук" aria-label="Звук" aria-pressed="false"><svg><use href="#wave" xlink:href="#wave"/></svg></button>
+        <button id="help" title="Об атласе и управлении" aria-label="Об атласе и управлении"><svg><use href="#info" xlink:href="#info"/></svg></button>
+        <button id="fullscreen" title="На весь экран" aria-label="На весь экран"><svg><use href="#expand" xlink:href="#expand"/></svg></button>
       </div>
     </header>
     <div id="home">
       <p class="kicker">Интерактивный атлас</p>
       <h1>Солнечная<br>система</h1>
-      <button id="launch">Начать полёт <svg><use href="#right"/></svg></button>
+      <button id="launch">Начать полёт <svg><use href="#right" xlink:href="#right"/></svg></button>
     </div>
     <section id="detail" hidden aria-live="polite">
       <p class="kicker" id="category"></p>
@@ -67,30 +67,30 @@
         <div><dt id="measure">До Солнца</dt><dd id="distance"></dd></div>
         <div><dt id="period">Длина года</dt><dd id="year"></dd></div>
       </dl>
-      <button id="overview"><svg><use href="#grid"/></svg> К обзору</button>
+      <button id="overview"><svg><use href="#grid" xlink:href="#grid"/></svg> К обзору</button>
     </section>
     <div id="zoom" hidden>
-      <button id="near" title="Приблизить" aria-label="Приблизить"><svg><use href="#plus"/></svg></button>
-      <button id="far" title="Отдалить" aria-label="Отдалить"><svg><use href="#minus"/></svg></button>
+      <button id="near" title="Приблизить" aria-label="Приблизить"><svg><use href="#plus" xlink:href="#plus"/></svg></button>
+      <button id="far" title="Отдалить" aria-label="Отдалить"><svg><use href="#minus" xlink:href="#minus"/></svg></button>
     </div>
     <div id="guide">
       <span id="hint">Выберите планету</span>
-      <button id="prev" aria-label="Предыдущий объект"><svg><use href="#left"/></svg></button>
-      <button id="next" aria-label="Следующий объект"><svg><use href="#right"/></svg></button>
+      <button id="prev" aria-label="Предыдущий объект"><svg><use href="#left" xlink:href="#left"/></svg></button>
+      <button id="next" aria-label="Следующий объект"><svg><use href="#right" xlink:href="#right"/></svg></button>
     </div>
     <div id="message" role="status">Загрузка модели…</div>
     <nav id="route" aria-label="Объекты Солнечной системы"></nav>
-    <noscript>Для полёта включите JavaScript в браузере.</noscript>
+    <noscript><img class="atlas-static" src="solar/cover.jpg" alt="Солнечная система"><p>Для интерактивного полёта включите JavaScript в браузере.</p></noscript>
   </main>
   <dialog id="about" aria-labelledby="about-title">
-    <button id="dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+    <button id="dismiss" aria-label="Закрыть"><svg><use href="#close" xlink:href="#close"/></svg></button>
     <p class="kicker">Орбита</p>
     <h2 id="about-title">Об атласе</h2>
     <p>Выберите Солнце или одну из восьми планет на карте или в нижнем меню. Стрелки ← и → переключают объекты. Нажмите Esc, чтобы вернуться к обзору.</p>
     <p id="dragInfo">Вращайте планету пальцем или мышью. Сведите или разведите два пальца, прокрутите колесо мыши или нажмите + и − для изменения масштаба.</p>
     <p>Размеры, орбиты, расположение и скорость вращения условны. В карточках приведены округлённые экваториальные диаметры планет, средние расстояния до Солнца и периоды обращения в земном времени.</p>
     <p class="credits">Данные <a href="https://science.nasa.gov/solar-system/planets/" target="_blank" rel="noopener">NASA</a> и <a href="https://ssd.jpl.nasa.gov/planets/phys_par.html" target="_blank" rel="noopener">JPL</a>. Карты поверхности и звёздного неба <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> по лицензии <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Цвет и освещение адаптированы для 3D-сцены.</p>
-    <a id="forward" href="orvyn.html?from=reel">Следующая работа · ORVYN A1 <svg><use href="#right"/></svg></a>
+    <a id="forward" href="orvyn.html?from=reel">Следующая работа · ORVYN A1 <svg><use href="#right" xlink:href="#right"/></svg></a>
   </dialog>
 </body>
 </html>
