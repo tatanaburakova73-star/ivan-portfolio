@@ -74,7 +74,9 @@
     current = (index + slides.length) % slides.length;
     slides.forEach((slide, i) => {
       if (i === current) slide.dataset.position = 'active';
-      else slide.dataset.position = i < current ? 'left' : 'right';
+      else if (i === current - 1) slide.dataset.position = 'left';
+      else if (i === current + 1) slide.dataset.position = 'right';
+      else slide.dataset.position = i < current ? 'far-left' : 'far-right';
       slide.tabIndex = i === current ? 0 : -1;
       choices[i].setAttribute('aria-pressed', String(i === current));
     });

@@ -34,7 +34,7 @@
   ];
   const from = new URLSearchParams(location.search).get('from')==='list'?'list':'reel';
   $('return').href=from+'.html#works-2';
-  $('forward').href='obzhig.html?from='+from;
+  $('forward').href='orvyn.html?from='+from;
   let current=-1, zoom=1, playing=!reduced.matches, warning=false;
   const rail=$('route'), detail=$('detail'), overview=$('home'), space=$('universe');
   const icon = (id,name) => $(id).querySelector('use').setAttribute('href','#'+name);
